@@ -1,0 +1,17 @@
+
+<odoo>
+       <data>
+        <menuitem id = "estate_menu_root" name = "Real Estate"/>
+               <menuitem id = "estate_first_level" name="Advertisements" parent = "estate_menu_root"
+                         action="test_model_action"/>
+                    <menuitem id = "estate_second_level" name="Properties" parent="estate_first_level"
+                              action="test_model_action"/>
+
+               <menuitem id="estate_first_level_setting" name="Settings" parent="estate_menu_root"/>
+                    <menuitem id="estate_second_level_property_types" name="Property Types" parent="estate_first_level_setting"
+                              action="estate_property_type_action"/>
+
+                    <menuitem id="estate_second_level_property_tag" name="Property Tags" parent="estate_first_level_setting"
+                              action="estate_property_tag_action"/>
+        </data>
+</odoo>

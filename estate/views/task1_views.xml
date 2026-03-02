@@ -1,0 +1,17 @@
+<odoo>
+    <data>
+
+
+        <menuitem
+                id="estate_menu_offer"
+                name="Offers"
+                parent="estate_menu_root"
+                action="test_model_action"/>
+
+        <menuitem
+                id="estate_submenu_offer"
+                name="Menu List"
+                parent="estate_menu_offer"/>
+
+    </data>
+</odoo>

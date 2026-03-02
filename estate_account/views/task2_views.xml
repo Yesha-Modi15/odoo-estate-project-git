@@ -1,0 +1,18 @@
+<odoo>
+    <record id="estate_form_invoice" model="ir.ui.view">
+        <field name="name">estate.property.form.invoice</field>
+        <field name="model">estate.property</field>
+        <field name="inherit_id" ref="estate.estate_form_view"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="inside">
+                <page string="Invoice">
+                    <group>
+                        <field name="invoice_id"/>
+                    </group>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+</odoo>

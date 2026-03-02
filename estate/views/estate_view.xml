@@ -1,0 +1,205 @@
+<odoo>
+    <record id="estate_list_view" model="ir.ui.view">
+        <field name="name">estate.model.list</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <list default_order="id desc"
+                  decoration-success="state in ('offer_received','offer_accepted')"
+                  decoration-bf="state=='offer_accepted'"
+                  decoration-muted="state=='sold'">
+
+                <field name="name" width="250"/>
+                <field name="property_type_id" width="80"/>
+                <field name="postcode" width="120"/>
+                <field name="tags_id" width="150" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                <field name="bedrooms" width="80"/>
+                <field name="living_area" width="120"/>
+                <field name="expected_price" width="150"/>
+                <field name="selling_price"/>
+                <field name="date_availability" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="estate_property_kanban_view" model="ir.ui.view">
+        <field name="name">estate.property.kanban</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="property_type_id"
+                    records_draggable="false">
+                <field name="name"/>
+                <field name="expected_price"/>
+                <field name="best_price"/>
+                <field name="selling_price"/>
+                <field name="tags_id"/>
+                <field name="state"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card p-3">
+
+                            <strong>
+                                <field name="name"/>
+                            </strong>
+
+                            <div class="mt-2">
+                                <field name="tags_id"
+                                       widget="many2many_tags"
+                                       options="{'color_field': 'color'}"/>
+                            </div>
+
+                            <div class="mt-2">
+                                <span>Expected:</span>
+                                <field name="expected_price"/>
+                            </div>
+
+                            <div t-if="record.state.raw_value == 'offer_received'"
+                                 class="mt-1 text-success">
+                                <span>Best Offer:</span>
+                                <field name="best_price"/>
+                            </div>
+
+                            <div t-if="record.state.raw_value == 'offer_accepted'"
+                                 class="mt-1 text-primary">
+                                <span>Selling:</span>
+                                <field name="selling_price"/>
+                            </div>
+
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+
+    <record id="estate_form_view" model="ir.ui.view">
+        <field name="name">estate.model.form</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state"
+                           widget="statusbar"
+                           statusbar_visible="new,offer_received,offer_accepted,sold"/>
+
+                    <button name="action_sold"
+                            type="object"
+                            string="Sold"
+                            invisible="state in ('sold', 'cancelled')"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state in ('sold', 'cancelled')"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Property Name"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="tags_id" widget="many2many_tags" default_order="name"
+                                   options="{'color_field': 'color'}"/>
+                            <field name="property_type_id" default_order="name"
+                                   options="{'no_create':True, 'no_edit':True}"/>
+                            <field name="postcode"/>
+                            <field name="date_availability"/>
+                        </group>
+                        <group>
+                            <field name="expected_price"/>
+                            <field name="selling_price"/>
+                            <field name="best_price"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Description">
+                            <group>
+                                <field name="description" colspan="2"/>
+
+                                <field name="bedrooms"/>
+                                <field name="living_area"/>
+                                <field name="facades"/>
+                                <field name="garage"/>
+                                <field name="garden"/>
+                                <field name="garden_area" invisible="not garden"/>
+                                <field name="garden_orientation" invisible="not garden"/>
+                                <field name="active"/>
+                                <field name="state"/>
+                                <field name="total_area"/>
+                            </group>
+                        </page>
+                        <page string="Other Information">
+                            <group>
+                                <field name="buyer_id"/>
+                                <field name="salesperson_id"/>
+                            </group>
+                        </page>
+                        <page string="Offers">
+                            <field name="offer_ids"
+                                   readonly="state in ('offer_accepted','sold','cancelled')">
+                                <list editable='bottom' default_order="price desc"
+                                      decoration-success="status=='accepted'"
+                                      decoration-danger="status=='refused'">
+
+                                    <field name="price"/>
+                                    <field name="partner_id"/>
+                                    <field name="validity"/>
+                                    <field name="date_deadline"/>
+                                    <field name="property_type_id"/>
+
+
+                                    <button name="action_accepted"
+                                            type="object"
+                                            icon="fa-check"
+                                            invisible="status in ('accepted','refused')"/>
+
+
+                                    <button name="action_refused"
+                                            type="object"
+                                            icon="fa-times"
+
+                                            invisible="status in ('accepted','refused')"/>
+
+                                    <field name="status" invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="estate_search_view" model="ir.ui.view">
+        <field name="name">estate.property.search</field>
+        <field name="model">estate.property</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="postcode"/>
+                <field name="expected_price"/>
+                <field name="bedrooms"/>
+                <field name="living_area" filter_domain="[('living_area', '>=', self)]"/>
+                <field name="facades"/>
+
+
+                <filter string="Available" name="available"
+                        domain="['&amp;', ('date_availability', '>=', context_today()),
+                             ('state', 'in', ['new', 'offer_received'])]"/>
+
+                <group expand="0" string="Group By">
+                    <filter string="Postcode" name="group_postcode"
+                            context="{'group_by': 'postcode'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>
+
+
